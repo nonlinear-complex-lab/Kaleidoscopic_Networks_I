@@ -1,0 +1,3 @@
+control,held_time,continuous_hit,endpoint_final,ramp_final,continuous_final,release_min_gap_bound,bonded_final_signed_gap
+skipped_formation,2,0.35667494393873245,0,1,1,,0.2
+transient_rupture,2,0.12155109096014377,1,1,0,0.5271018247087096,0.2857142857142857
