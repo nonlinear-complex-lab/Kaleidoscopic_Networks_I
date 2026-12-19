@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaleidoscopic Networks I · Pulse explorer</title>
+<style>
+:root {color-scheme:light; --navy:#16324a;--teal:#007a71;--lost:#c74e29;--gold:#e39a21;--muted:#526a7c;--line:#d8e3e8;--soft:#f0f5f6;--paper:#fff;}
+* {box-sizing:border-box}
+body {margin:0;background:#f2f6f7;color:var(--navy);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main {margin:auto;max-width:1140px;padding:21px 26px 15px}
+h1,h2,p {margin:0}
+.top,.row,.legend,.tools,.mini,.stats,.angle,.brand,.switches {display:flex;align-items:center;gap:12px}
+.top,.row,.stats {justify-content:space-between}
+.top {font-size:12px;letter-spacing:.11em;font-weight:700;text-transform:uppercase}
+.brand {gap:8px;color:var(--teal)}
+.top>span {color:var(--muted);font-size:11px}
+h1 {font:normal 36px/1.12 Georgia,serif;letter-spacing:-.02em;margin:.32em 0 .17em}
+#story {font-size:15px;line-height:1.45;color:#425c70}
+.layout {margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) 327px;align-items:stretch;gap:15px}
+.card {background:var(--paper);border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0}
+.network {display:flex;flex-direction:column}
+.graphhead {padding:15px 19px 0}
+.status {display:flex;align-items:center;gap:8px;line-height:1.2}
+#force {background:#fff2d9;border-radius:16px;color:#824e00;padding:6px 10px;font-weight:700;font-size:12px}
+#force.off {color:var(--muted);background:var(--soft)}
+#clock {font-size:15px;font-weight:650}
+.switches {font-size:13px;color:var(--muted);gap:14px}
+.switches b {font-size:17px;color:var(--navy)}
+#netwrap {position:relative;flex:1;min-height:315px;overflow:hidden}
+canvas {display:block;width:100%}
+#net {height:100%;position:absolute;inset:0}
+.minibtn {font-size:12px;padding:4px 7px;border-radius:5px}
+.graphfoot {padding:0 19px 14px;display:flex;justify-content:space-between;gap:7px;align-items:center}
+.legend {font-size:12px;color:var(--muted);gap:14px;flex-wrap:wrap}
+.legend>span {display:flex;align-items:center;gap:5px}
+.stick {width:17px;height:0;border-top:2px solid #7b93a5}
+.stick.add {border-top:3px solid #00897e}
+.stick.del {border-top:2px dashed #d55a32}
+.dot {width:10px;height:10px;background:var(--gold);border-radius:50%}
+.timeline {border-top:1px solid var(--line);padding:11px 19px 15px}
+.mini {font-size:12px;color:var(--muted);gap:8px}
+#last {font-size:13px;font-weight:600;text-align:right}
+#chart {height:86px;cursor:crosshair;touch-action:none}
+.tools {margin-top:5px;gap:7px}
+button,select {font:inherit;color:var(--navy);background:white;border:1px solid #cbd8df;border-radius:7px;min-height:32px;cursor:pointer;white-space:nowrap;padding:5px 9px;font-size:13px;font-weight:550}
+button:hover,select:hover {background:#edf4f5}
+:focus-visible {outline:3px solid #e39a21;outline-offset:2px}
+button[aria-pressed=true] {background:#ddf3ee;border-color:#78b8ae;color:#005c55}
+button.main {background:var(--navy);border-color:var(--navy);color:#fff;min-width:85px}
+button.main:hover {background:#244a69}
+.tools input {min-width:35px;width:0;flex:1}
+input[type=range] {accent-color:var(--teal);height:22px;cursor:pointer;margin:0}
+aside.card {display:flex;flex-direction:column}
+section {padding:16px 18px}
+section+section {border-top:1px solid var(--line)}
+h2,.speaker {font-size:11.5px;letter-spacing:.095em;text-transform:uppercase;font-weight:700;color:#496577}
+.angle {justify-content:space-between;margin-top:10px;margin-bottom:10px;gap:9px}
+#compass {width:69px;height:69px;flex:none}
+.angle button {font-size:19px;line-height:1;min-width:33px;padding:4px}
+#readAngle {font-size:31px;font-weight:600;letter-spacing:-.025em;min-width:76px;text-align:center}
+#presets,.hold {display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hold {grid-template-columns:repeat(2,1fr);margin-top:9px}
+#angle {width:100%;display:block;margin:0}
+#extent {height:55px;touch-action:none;cursor:crosshair}
+.axis {font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.mapping {margin-bottom:13px}
+.help {color:var(--muted);font-size:12px;line-height:1.42}
+.note {font-size:13px;line-height:1.48;color:var(--muted);margin-top:9px}
+#result {background:#eff8f6;flex:1}
+#result h2 {color:var(--teal)}
+#resultbig {font-size:17px;font-weight:600}
+#retained {font-size:33px;margin-right:5px;vertical-align:baseline;line-height:1.3}
+#detail,#component {font-size:13px;color:#355767}
+#detail {margin-bottom:6px}
+#component {margin-top:4px}
+#change {font-size:12px;margin-top:9px}
+.lock {display:flex;gap:7px;align-items:center;font-size:13px;margin-top:10px;cursor:pointer;font-weight:600}
+.lock input {accent-color:var(--teal);width:16px;height:16px;margin:0}
+
+footer {padding:13px 2px 6px;font-size:12.5px;color:var(--muted)}
+summary {cursor:pointer;color:var(--navy);font-weight:600}
+details p {max-width:98ch;margin-top:8px}
+#fast {display:none}
+@media (max-width:940px) {
+ main{padding:16px}
+ .layout{grid-template-columns:minmax(0,1fr) 280px;gap:10px}
+ .angle{gap:5px} #compass{width:56px;height:56px}
+ .legend{gap:9px} .graphhead,.graphfoot,.timeline{padding-left:12px;padding-right:12px}
+ .switches{gap:6px} .graphfoot{flex-wrap:wrap}
+ .mini{font-size:11.5px}
+ #netwrap{min-height:245px}
+ section{padding:13px}
+ .status{gap:5px}
+}
+@media (max-width:760px) {
+ main{max-width:650px;padding:14px 12px}
+ .layout{grid-template-columns:1fr;margin-top:12px}
+ #netwrap{aspect-ratio:1.65;min-height:195px}
+ .top{font-size:10px} .top>span {font-size:9px;letter-spacing:.05em}
+ h1{font-size:29px;margin:.42em 0 .22em}
+ #story{font-size:13.5px}
+ .switches{font-size:11px;gap:9px}
+ .switches b{font-size:15px}
+ .graphhead{padding-top:10px}
+ #force{font-size:10px;padding:6px 7px}
+ #clock{font-size:12px}
+ .graphfoot{padding-bottom:10px}
+ #chart{height:73px}
+ #fast{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:10px;font-size:12px}
+ .tools{gap:5px}
+ .tools>*{font-size:12px;padding:5px}
+ button.main{min-width:66px}
+ .tools input{padding:0}
+ .legend{font-size:11px}
+ #netwrap {flex:auto}
+ #last{font-size:11.5px}
+ .timeline{padding-top:9px;padding-bottom:10px}
+ .minibtn{min-height:24px;padding:3px 6px;font-size:11px}
+ .angle{justify-content:center;gap:15px}
+ .angle #compass{margin-right:10px}
+}
+@media (max-width:420px) {
+ #clock{font-size:11px}
+ .switches{gap:6px}
+ .graphhead{padding:10px 8px 0;gap:5px}
+ .tools{gap:4px}
+ .stick{width:12px}.legend{gap:6px}
+ .graphfoot{padding:0 8px 9px}
+ .timeline{padding:8px}
+ .top>span{display:none}
+ .switches span:last-child{display:none}
+ #fast button{padding:4px 7px}
+ .tools button.main{min-width:58px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="top"><div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7 21 17 12 22 3 17 3 7Z M12 2V22 M3 7 21 17 M3 17 21 7" stroke="#007a71" stroke-width="1.6" fill="none"/><circle cx="12" cy="12" r="3" fill="#16324a"/></svg>Kaleidoscopic Networks I</div><span>Interactive supplement</span></div>
+<h1>One degree changes the outcome</h1>
+<p id="story">Push node 18 for 4 time units. At 345° the network recovers. At 346° it keeps 12 bond changes, two of them after release.</p>
+</header>
+<div class="layout">
+<div class="network card">
+<div class="row graphhead">
+ <div class="status"><span id="force"></span><span id="clock"></span></div>
+ <div class="switches"><span><b id="nEvents">0</b> switches</span><span><b id="nDelta">0</b> changed</span><span><b id="nBonds">37</b> bonds</span></div>
+</div>
+<div id="netwrap"><canvas id="net" role="img" aria-label="Moving positions and connections of the thirty nodes"></canvas></div>
+<div class="graphfoot">
+ <div class="legend"><span><i class="dot"></i>Driven</span><span><i class="stick"></i>Original</span><span><i class="stick add"></i>New</span><span><i class="stick del"></i>Lost</span></div>
+ <button id="labels" aria-pressed="false" class="minibtn">Labels</button>
+</div>
+<div class="timeline">
+<div class="row"><div class="mini">Speed ‖Ẋ‖ <b id="speed"></b></div><div id="last"></div></div>
+<canvas id="chart" role="img" aria-label="Network speed over time. A vertical mark indicates release. Click to seek."></canvas>
+<div class="tools">
+<button id="play" class="main">Play</button><button id="replay" title="Replay from the start">Replay</button>
+<input type="range" id="time" min="0" max="10" step=".001" value="0" aria-label="Simulation time">
+<select id="rate" aria-label="Playback rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select>
+</div>
+<div id="fast">Angle <button data-angle="345">345°</button><button data-angle="346">346°</button><button data-angle="0">0°</button><button data-angle="60">60°</button></div>
+</div>
+</div>
+<aside class="card">
+<section>
+ <div class="row"><h2>Force direction</h2><span class="help">Magnitude 0.90</span></div>
+ <div class="angle">
+  <svg id="compass" viewBox="-36 -36 72 72" aria-label="Direction relative to the positive horizontal axis" role="img">
+   <circle r="32" fill="#f4f8f9" stroke="#cbdbe1"/><path d="M-32 0H32 M0 -32V32" stroke="#cbdbe1"/>
+   <path id="needle" d="M0 0H26 M19 -6 26 0 19 6" stroke="#c27a0e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/><circle r="3.6" fill="#16324a"/>
+  </svg>
+  <button id="minus" aria-label="Rotate clockwise one degree">−</button><output id="readAngle">346°</output><button id="plus" aria-label="Rotate counterclockwise one degree">+</button>
+ </div>
+ <div class="mapping">
+  <span class="help">Final changes with switching enabled</span>
+  <canvas id="extent" role="img" aria-label="Number of final changes at each angle from 0 to 359 degrees"></canvas>
+  <input id="angle" type="range" min="0" max="359" step="1" value="346" aria-label="Force angle in degrees">
+  <div class="axis"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>359°</span></div>
+ </div>
+ <div id="presets"><button data-angle="345">345°</button><button data-angle="346">346°</button><button data-angle="0">0°</button><button data-angle="60">60°</button></div>
+</section>
+<section>
+ <h2>Pulse duration</h2>
+ <div class="hold"><button data-t="1.65">1.65</button><button data-t="4">4.00</button></div>
+ <p id="holdnote" class="note"></p>
+ <label class="lock"><input type="checkbox" id="lock"> Lock all bonds for comparison</label>
+</section>
+<section id="result">
+ <h2>After relaxation</h2>
+ <div id="resultbig"><span id="retained">12</span> bond changes</div>
+ <div id="detail"></div>
+ <div id="component"></div>
+ <p id="change"></p>
+</section>
+</aside>
+</div>
+<footer>
+<details><summary>How to read the simulation</summary>
+<p>Each pulse starts from the same resting graph. Lock all bonds to compare motion at the same instant under the same force, with the initial graph held fixed. The small angle plot always shows the outcomes with switching enabled. The arrow shows the force direction, measured counterclockwise from the positive horizontal axis. The moving dots show the computed positions, all in the same coordinate system. A dashed line joins the current endpoints of a lost bond for comparison. It carries no force.</p>
+<p>Switches count all events through the indicated time. Changed counts the bonds that differ from the initial graph at that instant. The lower panel reports the final graph after relaxation. The blue trace measures the speed of the full state. Its vertical range adjusts to the peak in each run. The numerical readout gives the instantaneous value. Colored marks along the time axis identify bonds forming or breaking. Drag the timeline to examine these events or change direction to compare the same instant. Selecting a preset replays its trajectory.</p>
+<p>The system follows an overdamped gradient flow. A missing spring forms below its shorter distance threshold. A present spring breaks above its longer threshold. Positions are continuous across each event while velocities can jump. The viewer evaluates each fixed-graph solution from the stiffness eigenmodes with continuous switching times computed in Python. Time runs from 0 through 10 in dimensionless units. The final counts use a separate tail check through 28 time units after release.</p>
+<p>Illustrative realization with seed 566, 30 nodes and 69 candidate bonds. Each duration includes all 360 integer directions. Directional counts describe this realization only.</p>
+</details>
+</footer>
+</main>
+<script type="application/json" id="data">__FLOW_DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id);
+const N=data.K.length, tau=2*Math.PI, end=10, ink='#16324A', teal='#00897E', red='#D55A32', gold='#E39A21', muted='#526a7c', line='#d8e3e8';
+let angle=346,T=4,t=0,segments=[],events=[],run,trace,labels=false,playing=false,lastFrame=0,raf=0;
+const pixel=()=>Math.min(window.devicePixelRatio||1,3);
+function canvas(id){
+ const el=$(id),r=el.getBoundingClientRect(),k=pixel(), w=Math.round(r.width*k),h=Math.round(r.height*k);
+ if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+ const g=el.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);
+ return [g,r.width,r.height];
+}
+function norm(a){return Math.sqrt(a.reduce((s,v)=>s+v[0]*v[0]+v[1]*v[1],0))}
+function branch(x,id,force,start){
+ const m=data.modes[id],v=x.map(([a,b],i)=>[data.K[i]*(data.anchors[i][0]-a),data.K[i]*(data.anchors[i][1]-b)]);
+ for(let e=0;e<data.edges.length;e++){
+  if(!m.mask[e])continue;
+  const [i,j,k]=data.edges[e];
+  for(let d=0;d<2;d++){const u=k*(x[i][d]-x[j][d]);v[i][d]-=u;v[j][d]+=u}
+ }
+ if(force)for(let d=0;d<2;d++)v[data.driver][d]+=force[d];
+ const w=m.vectors.map(q=>{
+  let a=0,b=0;
+  for(let j=0;j<N;j++){a+=q[j]*v[j][0];b+=q[j]*v[j][1]}
+  return [a,b];
+ });
+ function at(u){
+  const y=x.map(p=>p.slice());
+  for(let i=0;i<N;i++){
+   const l=m.eigen[i],s=-Math.expm1(-l*(u-start))/l,a=s*w[i][0],b=s*w[i][1],q=m.vectors[i];
+   for(let j=0;j<N;j++){y[j][0]+=a*q[j];y[j][1]+=b*q[j]}
+  }
+  return y
+ }
+ function speed(u){
+  let s=0;
+  for(let i=0;i<N;i++)s+=(w[i][0]**2+w[i][1]**2)*Math.exp(-2*m.eigen[i]*(u-start));
+  return Math.sqrt(s)
+ }
+ return {start,mask:m.mask,at,speed};
+}
+function solve(sim,duration){
+ let prev,x=data.x0,parts=[],evt=[];
+ for(let j=0;j<sim.parts.length;j++){
+  const [a,id,e]=sim.parts[j],stop=sim.parts[j+1]?.[0]??end;
+  if(j)x=prev.at(a);
+  prev=branch(x,id,a<duration?sim.force:null,a);
+  prev.stop=stop;
+  parts.push(prev);
+  if(e>=0)evt.push({time:stop,e,add:!prev.mask[e]});
+ }
+ return [parts,evt]
+}
+function segment(u){for(let i=segments.length-1;i>0;i--)if(u>=segments[i].start)return segments[i];return segments[0]}
+function stroke(g,a,b,c,w=1,dash=[]){
+ g.beginPath();g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash);g.moveTo(...a);g.lineTo(...b);g.stroke();g.setLineDash([]);
+}
+function circle(g,x,y,r,c,border,w=1){
+ g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=c;g.fill();
+ if(border){g.lineWidth=w;g.strokeStyle=border;g.stroke()}
+}
+function note(g,s,x,y,c=muted,size=11,align='left',bold=400){
+ g.fillStyle=c;g.font=bold+' '+size+'px Arial,sans-serif';g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);
+}
+function drawGraph(seg,e){
+ const [g,w,h]=canvas('net'),k=Math.min((w-26)/5.96,(h-15)/3.89),radius=Math.min(7,Math.max(3.25,k*.074));
+ const project=([x,y])=>[w/2+(x-.10)*k,h/2-(y-.13)*k];
+ const x=seg.at(t).map(project),mask=seg.mask;
+ g.lineCap='round';g.lineJoin='round';
+ const small=w<450;
+ for(let layer=0;layer<3;layer++){
+  for(let a=0;a<data.edges.length;a++){
+   const [i,j]=data.edges[a],old=data.initial[a],now=mask[a];
+   if(layer===0&&old&&!now)stroke(g,x[i],x[j],red,small?1.1:1.8,[4,4]);
+   if(layer===1&&old&&now)stroke(g,x[i],x[j],'#7992a6',small?1.4:2.2);
+   if(layer===2&&!old&&now)stroke(g,x[i],x[j],teal,small?2.2:3.6);
+  }
+ }
+ if(e&&t-e.time<.32){
+  const [i,j]=data.edges[e.e];
+  g.globalAlpha=1-(t-e.time)/.32;
+  stroke(g,x[i],x[j],e.add?teal:red,small?3.5:5,e.add?[]:[5,4]);g.globalAlpha=1;
+ }
+ const [a,b]=x[data.driver];
+ if(t<T){
+  const dir=angle*Math.PI/180,dx=Math.cos(dir),dy=-Math.sin(dir),l=.64*k;
+  const tip=[a+dx*l,b+dy*l],wings=[1,-1].map(m=>[tip[0]-(1.45*dx+m*.82*dy)*radius,tip[1]-(1.45*dy-m*.82*dx)*radius]);
+  for(let i of [0,1]){
+   const c=i?'#d5860e':'white',w=i?radius*.55:radius;
+   stroke(g,[a,b],tip,c,w);wings.forEach(pt=>stroke(g,tip,pt,c,w))
+  }
+ }
+ x.forEach(([u,v],i)=>{
+  const d=i===data.driver;
+  if(d)circle(g,u,v,radius*1.88,'#fff2d960',gold,1.2);
+  let r=labels?Math.max(radius,small?5.2:8.1):radius;
+  circle(g,u,v,r*(d?1.19:1),d?gold:ink,'white',small?.8:1.4);
+  if(labels)note(g,i+1,u,v+.35,d?ink:'white',small?7.2:10,'center',600);
+ });
+}
+function drawExtent(){
+ const [g,w,h]=canvas('extent'),hist=data.holds[T],max=Math.max(...hist.map(s=>s.D),1);
+ const X=a=>8+(w-16)*a/359,Y=d=>h-2-(h-16)*d/max;
+ g.fillStyle='#b3ded7';
+ for(let i=0;i<360;i++)g.fillRect(X(i)-.4,Y(hist[i].D),Math.max(1,w/359),h-2-Y(hist[i].D));
+ stroke(g,[8,h-1],[w-8,h-1],line);
+ g.strokeStyle=teal;g.lineWidth=1.1;g.beginPath();hist.forEach((s,i)=>g.lineTo(X(i),Y(s.D)));g.stroke();
+ stroke(g,[X(angle),6],[X(angle),h],ink,1.4);
+ circle(g,X(angle),Y(hist[angle].D),3.25,ink,'white');
+ note(g,'Peak '+max,w*.53,10,muted,11,'center');
+}
+function drawTime(seg){
+ const [g,w,h]=canvas('chart'),H=h-18,X=u=>8+(w-16)*u/end,Y=v=>H-5-(H-21)*v/trace.high;
+ g.fillStyle='#fff5df';g.fillRect(X(0),3,X(T)-X(0),H-3);
+ stroke(g,[X(T),3],[X(T),H],'#ab731e',1.2,[3,3]);
+ stroke(g,[X(0),H],[X(end),H],line);
+ note(g,'Release',X(T)-4,9,'#845700',10.5,'right');
+ g.lineJoin='round';g.strokeStyle=ink;g.lineWidth=1.7;g.beginPath();
+ trace.values.forEach(([u,v])=>g.lineTo(X(u),Y(v)));g.stroke();
+ for(const e of events)stroke(g,[X(e.time),H-6],[X(e.time),H+1],e.add?teal:red,2.2);
+ for(let u=0;u<=end;u+=2)note(g,u,X(u),h-7,muted,10.5,'center');
+ stroke(g,[X(t),0],[X(t),H],teal,1.2);
+ circle(g,X(t),Y(seg.speed(t)),3.7,teal,'white',1.3);
+}
+function draw(){
+ const seg=segment(t),past=events.filter(e=>e.time<=t),e=past[past.length-1];
+ const m=seg.mask;let d=0,b=0;
+ for(let j=0;j<m.length;j++){d+=m[j]^data.initial[j];b+=m[j]}
+ $('time').value=t;
+ $('nDelta').textContent=d;$('nEvents').textContent=past.length;$('nBonds').textContent=b;
+ $('force').textContent=t<T?'Force on · '+angle+'°':'Force off · '+angle+'°';$('force').classList.toggle('off',t>=T);
+ $('clock').textContent='t = '+t.toFixed(2);
+ $('speed').textContent=seg.speed(t).toFixed(3);
+ const stat=$('last');
+ if(e){
+  const [i,j]=data.edges[e.e];
+  stat.textContent=(e.add?'Formed ':'Lost ')+(i+1)+'–'+(j+1)+' at '+e.time.toFixed(3);
+  stat.style.color=e.add?'#007a71':'#bd4422';
+ }else{
+  stat.textContent=$('lock').checked?'Bonds locked':!events.length?'No switches':'No switches yet';stat.style.color=muted
+ }
+ drawGraph(seg,e);drawTime(seg);
+}
+function setup(){
+ run=data.holds[T][angle];
+ if($('lock').checked){
+  const id=run.parts[0][1];
+  run={...run,parts:[[0,id,-1],[T,id,-1]],D:0,largest:22};
+ }
+ [segments,events]=solve(run,T);
+ const v=[];
+ for(const s of segments){
+  let count=Math.max(1,Math.ceil((s.stop-s.start)/.025));
+  for(let j=0;j<=count;j++){let z=s.start+(s.stop-s.start)*j/count;v.push([z,s.speed(z)])}
+ }
+ trace={values:v,high:Math.max(...v.map(p=>p[1]),.9)};
+ $('angle').value=angle;$('readAngle').textContent=angle+'°';$('needle').setAttribute('transform','rotate('+(-angle)+')');
+ document.querySelectorAll('[data-angle]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.angle===angle)));
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===T)));
+ $('holdnote').textContent=$('lock').checked?'Fixed graph. The nodes still move under the same force and return to their starting positions.':T===4?'At 346°, the first bond breaks at t = 1.771. Shorten the pulse to release it earlier.':'At 346°, the short pulse leaves the bonds intact. Try 0° for five switches after release.';
+ const g=segments.at(-1).mask;
+ const newCount=g.filter((v,i)=>v&&!data.initial[i]).length, late=events.filter(e=>e.time>T).length;
+ $('retained').textContent=run.D;$('resultbig').lastChild.nodeValue=run.D===1?' bond change':' bond changes';
+ $('detail').textContent=(run.D-newCount)+' lost · '+newCount+' formed · '+g.reduce((s,x)=>s+x,0)+' total';
+ $('component').textContent='Largest component   22 → '+run.largest+' nodes';
+ $('change').textContent=late+' of '+events.length+' switches after release';
+ if(!events.length)$('change').textContent='All 30 nodes return to their original positions.';
+ drawExtent();draw()
+}
+function play(on){
+ playing=on;lastFrame=0;cancelAnimationFrame(raf);
+ $('play').textContent=playing?'Pause':t>=end?'Play again':'Play';
+ if(on){if(t>=end)t=0;raf=requestAnimationFrame(step)}
+}
+function step(now){
+ if(!playing)return;
+ if(lastFrame!==0)t=Math.min(end,t+Math.min(.1,(now-lastFrame)/1000)*Number($('rate').value));
+ lastFrame=now;draw();
+ if(t>=end)play(false);else raf=requestAnimationFrame(step)
+}
+function choose(a,replay=false){
+ angle=(+a+360)%360;
+ if(replay)t=0;
+ setup();if(replay)play(true);
+}
+$('play').onclick=()=>play(!playing);
+$('lock').onchange=()=>{play(false);setup()};
+$('replay').onclick=()=>{t=0;draw();play(true)};
+$('time').oninput=e=>{t=Number(e.target.value);play(false);draw()};
+$('angle').oninput=e=>choose(e.target.value);
+$('labels').onclick=()=>{labels=!labels;$('labels').setAttribute('aria-pressed',String(labels));draw()};
+$('minus').onclick=()=>choose(angle-1);$('plus').onclick=()=>choose(angle+1);
+document.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>choose(+b.dataset.angle,true));
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{T=+b.dataset.t;choose(angle,true)});
+for(let id of ['extent','chart']){
+ const el=$(id);
+ function seek(e){
+  const r=el.getBoundingClientRect(),q=Math.max(0,Math.min(1,(e.clientX-r.left-8)/(r.width-16)));
+  if(id==='extent')choose(Math.round(q*359));else {t=q*end;play(false);draw()}
+ }
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);seek(e)};
+ el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))seek(e)};
+}
+window.addEventListener('resize',()=>{drawExtent();draw()});
+setup();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play(true);
+</script>
+</body></html>

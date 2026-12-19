@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use these materials, please cite the repository and identify the commit or release you used."
+type: software
+title: "Kaleidoscopic networks: The cost of repeated exchange under local pulses — code and data"
+authors:
+  - family-names: Kim
+    given-names: Pilwon
+    affiliation: "Department of Mathematical Sciences, Ulsan National Institute of Science and Technology (UNIST)"
+repository-code: "https://github.com/nonlinear-complex-lab/Kaleidoscopic_Networks_I"
+abstract: "Numerical experiments, synthetic data and visualizations for a study of the cost of repeated bond exchange in anchored networks with hysteresis."
+keywords:
+  - adaptive networks
+  - hysteresis
+  - gradient flow
+  - recurrent switching
+  - energy dissipation
